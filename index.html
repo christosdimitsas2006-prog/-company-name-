@@ -125,7 +125,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <!-- Back Office content sync. Configure the Supabase URL and anon/public key in this file. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https://cwmxynxcbirgmhhnumvh.supabase.co/rest/v1/";
+const SUPABASE_URL="https://cwmxynxcbirgmhhnumvh.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_MF1ZT1zh42J8Zh3KHfB7pg_pSHcVlNR";
 (async function loadManagedContent(){
  if(!window.supabase || SUPABASE_URL.includes("PASTE_") || SUPABASE_ANON_KEY.includes("PASTE_")) return;
