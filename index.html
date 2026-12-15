@@ -129,6 +129,8 @@ const SUPABASE_URL = "https://cwmxynxcbirgmhhnumvh.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_MF1ZT1zh42J8Zh3KHfB7pg_pSHcVlNR";
 
 (async function loadManagedContent() {
+  console.log("STUDIO ARCH: Starting content load...");
+
   try {
     const db = window.supabase.createClient(
       "https://cwmxynxcbirgmhhnumvh.supabase.co",
@@ -142,21 +144,16 @@ const SUPABASE_ANON_KEY = "sb_publishable_MF1ZT1zh42J8Zh3KHfB7pg_pSHcVlNR";
       .maybeSingle();
 
     if (error) throw error;
-    if (!data || !data.content) {
-      throw new Error("Δεν βρέθηκε περιεχόμενο.");
+
+    if (!data?.content) {
+      throw new Error("No content found");
     }
 
     const c = data.content;
 
-    const fields = [
-      "companyName", "heroSubtitle", "heroDescription",
-      "aboutTitle", "aboutDescription", "projectsTitle",
-      "housesTitle", "kitchensTitle", "backyardsTitle",
-      "contactTitle", "companyNumber", "companyEmail",
-      "footerText"
-    ];
+    Object.keys(c).forEach(id => {
+      if (id.endsWith("Image")) return;
 
-    fields.forEach(id => {
       const el = document.getElementById(id);
       if (el && typeof c[id] === "string") {
         el.textContent = c[id];
@@ -164,9 +161,13 @@ const SUPABASE_ANON_KEY = "sb_publishable_MF1ZT1zh42J8Zh3KHfB7pg_pSHcVlNR";
     });
 
     const images = [
-      "heroImage", "houseImage1", "houseImage2",
-      "kitchenImage1", "kitchenImage2",
-      "backyardImage1", "backyardImage2"
+      "heroImage",
+      "houseImage1",
+      "houseImage2",
+      "kitchenImage1",
+      "kitchenImage2",
+      "backyardImage1",
+      "backyardImage2"
     ];
 
     images.forEach(id => {
@@ -176,16 +177,15 @@ const SUPABASE_ANON_KEY = "sb_publishable_MF1ZT1zh42J8Zh3KHfB7pg_pSHcVlNR";
         document.getElementById("hero").style.backgroundImage =
           `linear-gradient(rgba(10,20,65,.35),rgba(10,20,65,.75)),url("${c[id]}")`;
       } else {
-        const img = document.getElementById(id);
-        if (img) img.src = c[id];
+        const el = document.getElementById(id);
+        if (el) el.src = c[id];
       }
     });
 
     console.log("STUDIO ARCH: CONTENT LOADED", c.companyName);
 
-  } catch (e) {
-    console.error("STUDIO ARCH LOAD ERROR:", e);
+  } catch (error) {
+    console.error("STUDIO ARCH LOAD ERROR:", error);
   }
 })();
 
- 
