@@ -29,7 +29,7 @@ button.light{background:#e8ebf3;color:#172044}.row{display:flex;gap:10px;flex-wr
 <p class="note">Συνδέσου με τον λογαριασμό διαχειριστή που θα δημιουργηθεί στο Supabase.</p>
 <label>Email</label><input id="email" type="email" autocomplete="username">
 <label>Κωδικός</label><input id="password" type="password" autocomplete="current-password">
-<div class="row"><button id="loginBtn">Σύνδεση</button></div><div id="loginStatus" role="status"></div>
+<div class="row"><button id="loginBtn">Σύνδεση</button><button type="button" class="light" id="forgotBtn">Ξέχασες τον κωδικό;</button></div><div id="loginStatus" role="status"></div>
 </section>
 <section id="editor" class="hidden">
 <div class="card"><h2>Κείμενα ιστοσελίδας</h2>
@@ -108,6 +108,15 @@ async function save(){
  imageNames.forEach(id=>$(id+"File").value="");fill();message("Οι αλλαγές αποθηκεύτηκαν. Κάνε ανανέωση στην αρχική ιστοσελίδα για να τις δεις.");
  }catch(e){message("Δεν αποθηκεύτηκε: "+e.message,true)}
 }
+$("forgotBtn").onclick=async()=>{
+ if(!db){$("loginStatus").textContent="Δεν έχει ρυθμιστεί η σύνδεση Supabase.";return}
+ const email=$("email").value.trim();
+ if(!email){$("loginStatus").textContent="Γράψε πρώτα το email σου και μετά πάτησε «Ξέχασες τον κωδικό;».";return}
+ $("loginStatus").textContent="Γίνεται αποστολή email επαναφοράς...";
+ const redirectTo=location.origin+location.pathname.replace(/admin\\.html$/,"")+"reset-password.html";
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+ $("loginStatus").textContent=error?("Αποτυχία αποστολής: "+error.message):"Στάλθηκε email επαναφοράς. Άνοιξε το πιο πρόσφατο email.";
+};
 $("loginBtn").onclick=async()=>{if(!db)return;$("loginStatus").textContent="Γίνεται σύνδεση...";const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){$("loginStatus").textContent="Αποτυχία σύνδεσης: "+error.message;return}await verifyAdmin(data.user)};
 $("saveBtn").onclick=save;
 $("reloadBtn").onclick=async()=>{try{await load();imageNames.forEach(id=>$(id+"File").value="");message("Τα αποθηκευμένα στοιχεία φορτώθηκαν.")}catch(e){message(e.message,true)}};
