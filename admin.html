@@ -86,7 +86,36 @@ function message(s,bad=false){$("status").textContent=s;$("status").style.backgr
 function fill(){fields.forEach(k=>{if($(k))$(k).value=content[k]??""})}
 function read(){fields.forEach(k=>{if($(k))content[k]=$(k).value})}
 async function load(){const {data,error}=await db.from("site_content").select("content").eq("id",1).maybeSingle();if(error)throw error;content={...DEFAULTS,...(data?.content||{})};fill()}
-async function verifyAdmin(user){
+async function verifyAdmin(user) {
+  $("loginStatus").textContent = "Έλεγχος δικαιωμάτων διαχειριστή...";
+ const { data, error } = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+ if (error) {
+    $("loginStatus").textContent =
+      "Σφάλμα ελέγχου δικαιωμάτων: " + error.message;
+    console.error("Admin check error:", error);
+    return;
+  }
+
+  if (!data) {
+    $("loginStatus").textContent =
+      "Δεν βρέθηκε εγγραφή διαχειριστή για το UID: " + user.id;
+    return;
+  }
+
+  showEditor(true);
+
+  try {
+    await load();
+    message("Συνδέθηκες ως " + user.email + ".");
+  } catch (e) {
+    message("Σφάλμα φόρτωσης: " + e.message, true);
+  }
+}
+
  const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
  if(error||!data){await db.auth.signOut();$("loginStatus").textContent="Αυτός ο λογαριασμός δεν έχει δικαιώματα διαχειριστή.";return}
  showEditor(true);try{await load();message("Συνδέθηκες ως "+user.email+".")}catch(e){message("Σφάλμα φόρτωσης: "+e.message,true)}
