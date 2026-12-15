@@ -113,7 +113,7 @@ $("forgotBtn").onclick=async()=>{
  const email=$("email").value.trim();
  if(!email){$("loginStatus").textContent="Γράψε πρώτα το email σου και μετά πάτησε «Ξέχασες τον κωδικό;».";return}
  $("loginStatus").textContent="Γίνεται αποστολή email επαναφοράς...";
- const redirectTo=location.origin+location.pathname.replace(/admin\\.html$/,"")+"reset-password.html";
+ const redirectTo="https://christosdimitsas2006-prog.github.io/-company-name-/reset-password.html";
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
  $("loginStatus").textContent=error?("Αποτυχία αποστολής: "+error.message):"Στάλθηκε email επαναφοράς. Άνοιξε το πιο πρόσφατο email.";
 };
