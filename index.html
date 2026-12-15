@@ -127,13 +127,12 @@ document.addEventListener("DOMContentLoaded",function(){
 <script>
 const SUPABASE_URL = "https://cwmxynxcbirgmhhnumvh.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_MF1ZT1zh42J8Zh3KHfB7pg_pSHcVlNR";
-(async function loadManagedContent() {
-  const status = document.createElement("div");
 
+(async function loadManagedContent() {
   try {
     const db = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_ANON_KEY
+      "https://cwmxynxcbirgmhhnumvh.supabase.co",
+      "sb_publishable_MF1ZT1zh42J8Zh3KHfB7pg_pSHcVlNR"
     );
 
     const { data, error } = await db
@@ -143,64 +142,49 @@ const SUPABASE_ANON_KEY = "sb_publishable_MF1ZT1zh42J8Zh3KHfB7pg_pSHcVlNR";
       .maybeSingle();
 
     if (error) throw error;
-
     if (!data || !data.content) {
-      console.error("Δεν βρέθηκε περιεχόμενο στη βάση.");
-      return;
+      throw new Error("Δεν βρέθηκε περιεχόμενο.");
     }
 
     const c = data.content;
 
-    const textFields = [
-      "companyName",
-      "heroSubtitle",
-      "heroDescription",
-      "aboutTitle",
-      "aboutDescription",
-      "projectsTitle",
-      "housesTitle",
-      "kitchensTitle",
-      "backyardsTitle",
-      "contactTitle",
-      "companyNumber",
-      "companyEmail",
+    const fields = [
+      "companyName", "heroSubtitle", "heroDescription",
+      "aboutTitle", "aboutDescription", "projectsTitle",
+      "housesTitle", "kitchensTitle", "backyardsTitle",
+      "contactTitle", "companyNumber", "companyEmail",
       "footerText"
     ];
 
-    textFields.forEach(id => {
+    fields.forEach(id => {
       const el = document.getElementById(id);
       if (el && typeof c[id] === "string") {
         el.textContent = c[id];
       }
     });
 
-    const imageNames = [
-      "heroImage",
-      "houseImage1",
-      "houseImage2",
-      "kitchenImage1",
-      "kitchenImage2",
-      "backyardImage1",
-      "backyardImage2"
+    const images = [
+      "heroImage", "houseImage1", "houseImage2",
+      "kitchenImage1", "kitchenImage2",
+      "backyardImage1", "backyardImage2"
     ];
 
-    imageNames.forEach(id => {
-      const url = c[id];
-      if (!url) return;
+    images.forEach(id => {
+      if (!c[id]) return;
 
       if (id === "heroImage") {
         document.getElementById("hero").style.backgroundImage =
-          `linear-gradient(rgba(10,20,65,.35),rgba(10,20,65,.75)),url("${url}")`;
+          `linear-gradient(rgba(10,20,65,.35),rgba(10,20,65,.75)),url("${c[id]}")`;
       } else {
         const img = document.getElementById(id);
-        if (img) img.src = url;
+        if (img) img.src = c[id];
       }
     });
 
-    console.log("STUDIO ARCH: Τα δεδομένα φορτώθηκαν επιτυχώς.");
+    console.log("STUDIO ARCH: CONTENT LOADED", c.companyName);
 
-  } catch (error) {
-    console.error("Σφάλμα φόρτωσης περιεχομένου:", error);
+  } catch (e) {
+    console.error("STUDIO ARCH LOAD ERROR:", e);
   }
 })();
 
