@@ -116,7 +116,13 @@ async function verifyAdmin(user) {
   }
 }
 
- const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+ const result = await db
+  .from("admin_users")
+  .select("user_id")
+  .eq("user_id", user.id);
+
+console.log("ADMIN CHECK:", result);
+$("loginStatus").textContent = JSON.stringify(result);
  if(error||!data){await db.auth.signOut();$("loginStatus").textContent="Αυτός ο λογαριασμός δεν έχει δικαιώματα διαχειριστή.";return}
  showEditor(true);try{await load();message("Συνδέθηκες ως "+user.email+".")}catch(e){message("Σφάλμα φόρτωσης: "+e.message,true)}
 }
