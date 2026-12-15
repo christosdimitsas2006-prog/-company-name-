@@ -127,23 +127,81 @@ document.addEventListener("DOMContentLoaded",function(){
 <script>
 const SUPABASE_URL = "https://cwmxynxcbirgmhhnumvh.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_MF1ZT1zh42J8Zh3KHfB7pg_pSHcVlNR";
-(async function loadManagedContent(){
- if(!window.supabase || SUPABASE_URL.includes("PASTE_") || SUPABASE_ANON_KEY.includes("PASTE_")) return;
- try{
-  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-  const {data,error}=await db.from("site_content").select("content").eq("id",1).maybeSingle();
-  if(error || !data?.content) return;
-  const c=data.content;
-  const textFields=["companyName","heroSubtitle","heroDescription","aboutTitle","aboutDescription","projectsTitle","housesTitle","kitchensTitle","backyardsTitle","contactTitle","companyNumber","companyEmail","footerText"];
-  textFields.forEach(id=>{const el=document.getElementById(id);if(el && typeof c[id]==="string") el.textContent=c[id];});
-  ["heroImage","houseImage1","houseImage2","kitchenImage1","kitchenImage2","backyardImage1","backyardImage2"].forEach(id=>{
-   const url=c[id],el=id==="heroImage"?document.getElementById("hero"):document.getElementById(id);
-   if(!url || !el) return;
-   if(id==="heroImage") el.style.backgroundImage=`linear-gradient(rgba(10,20,65,.35),rgba(10,20,65,.75)),url("${url}")`;
-   else el.src=url;
-  });
- }catch(e){console.error("Could not load managed website content:",e);}
+(async function loadManagedContent() {
+  const status = document.createElement("div");
+
+  try {
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
+    const { data, error } = await db
+      .from("site_content")
+      .select("content")
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data || !data.content) {
+      console.error("Δεν βρέθηκε περιεχόμενο στη βάση.");
+      return;
+    }
+
+    const c = data.content;
+
+    const textFields = [
+      "companyName",
+      "heroSubtitle",
+      "heroDescription",
+      "aboutTitle",
+      "aboutDescription",
+      "projectsTitle",
+      "housesTitle",
+      "kitchensTitle",
+      "backyardsTitle",
+      "contactTitle",
+      "companyNumber",
+      "companyEmail",
+      "footerText"
+    ];
+
+    textFields.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && typeof c[id] === "string") {
+        el.textContent = c[id];
+      }
+    });
+
+    const imageNames = [
+      "heroImage",
+      "houseImage1",
+      "houseImage2",
+      "kitchenImage1",
+      "kitchenImage2",
+      "backyardImage1",
+      "backyardImage2"
+    ];
+
+    imageNames.forEach(id => {
+      const url = c[id];
+      if (!url) return;
+
+      if (id === "heroImage") {
+        document.getElementById("hero").style.backgroundImage =
+          `linear-gradient(rgba(10,20,65,.35),rgba(10,20,65,.75)),url("${url}")`;
+      } else {
+        const img = document.getElementById(id);
+        if (img) img.src = url;
+      }
+    });
+
+    console.log("STUDIO ARCH: Τα δεδομένα φορτώθηκαν επιτυχώς.");
+
+  } catch (error) {
+    console.error("Σφάλμα φόρτωσης περιεχομένου:", error);
+  }
 })();
-</script>
-</body>
-</html>
+
+ 
