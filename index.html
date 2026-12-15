@@ -128,7 +128,7 @@ document.addEventListener("DOMContentLoaded",function(){
 
 const SUPABASE_URL = "https://cwmxynxcbirgmhhnumvh.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_MF1ZT1zh42J8Zh3KHfB7pg_pSHcVlNR";
-
+window.loadManagedContent = async function() {
 async function loadManagedContent() {
   console.log("STUDIO ARCH: Starting content load");
 
@@ -199,5 +199,4 @@ async function loadManagedContent() {
     console.error("STUDIO ARCH LOAD ERROR:", error);
   }
 }
-
-loadManagedContent();
+window.loadManagedContent = async function() {
