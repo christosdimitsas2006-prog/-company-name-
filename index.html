@@ -122,13 +122,12 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 </script>
 
-<!-- Back Office content sync. Configure the Supabase URL and anon/public key in this file. -->
+<!-- Back Office content sync -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-
 const SUPABASE_URL = "https://cwmxynxcbirgmhhnumvh.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_MF1ZT1zh42J8Zh3KHfB7pg_pSHcVlNR";
-window.loadManagedContent = async function() {
+
 async function loadManagedContent() {
   console.log("STUDIO ARCH: Starting content load");
 
@@ -185,10 +184,12 @@ async function loadManagedContent() {
 
     images.forEach(id => {
       const el = document.getElementById(id);
-      if (el && c[id]) el.src = c[id];
+      if (el && typeof c[id] === "string" && c[id].trim()) {
+        el.src = c[id];
+      }
     });
 
-    if (c.heroImage) {
+    if (typeof c.heroImage === "string" && c.heroImage.trim()) {
       document.getElementById("hero").style.backgroundImage =
         `linear-gradient(rgba(10,20,65,.35),rgba(10,20,65,.75)),url("${c.heroImage}")`;
     }
@@ -199,4 +200,11 @@ async function loadManagedContent() {
     console.error("STUDIO ARCH LOAD ERROR:", error);
   }
 }
-window.loadManagedContent = async function() {
+
+window.loadManagedContent = loadManagedContent;
+
+document.addEventListener("DOMContentLoaded", loadManagedContent);
+</script>
+</body>
+</html>
+
